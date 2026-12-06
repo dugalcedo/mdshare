@@ -1,0 +1,5 @@
+I'm a senior front-end developer based in London with eight years of experience in HTML, CSS and JavaScript. I'm looking for a higher-paying role, but most vacancies I'm interested in require commercial React and TypeScript experience, which I don't yet have.
+
+I've recently completed the basic React and TypeScript courses on Scrimba, and I'd like to understand my current level and what I should focus on to become ready to build my portfolio and start applying for roles.
+
+I'd love to do a trial lesson and see how we could work on this together. Would Wednesday 2nd December at 1pm GMT work for you?
