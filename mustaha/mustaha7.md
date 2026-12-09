@@ -1,315 +1,194 @@
-# JavaScript Practice: More DOM, and Objects
+# JavaScript Practice: Functions and Buttons
 
-Some short lessons, then 3 challenges. Do them in order. Each challenge is a bit bigger than the last one.
+A few short lessons, then 8 challenges. Do them in order.
 
-Make a new `.html` file for each challenge. Put your `<script>` at the **bottom** of the `<body>`, like in [mustaha6.md](./mustaha6.md).
+The challenges come in pairs:
 
-Every challenge has **hints**. Try without them first. If you're stuck for more than a few minutes, open **Hint 1**. Still stuck? Open the next one. The **Answer** is last. Only open it when you're done, or really stuck.
+- **JS challenges** (1, 3, 5, 7): just a function and `console.log`, like in [mustaha5.md](./mustaha5.md). No page.
+- **DOM challenges** (2, 4, 6, 8): a page with buttons, like in [mustaha6.md](./mustaha6.md). Each one uses the function you just wrote. Copy it into your `<script>`.
+
+Make a new `.html` file for each DOM challenge.
+
+Try every challenge without the hints first. If you're stuck for more than a few minutes, open a hint. Open the **Answer** only when you're done, or really stuck.
 
 ---
 
-## Lesson 1: Reminder: making and removing elements
+## Lesson 1: Reminder: the starter page
 
-You did this in your to-do list. Here it is again.
+Put your `<script>` at the **bottom** of the `<body>`, so the elements exist before your code runs.
 
 ```html
-<ul id="list"></ul>
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>My page</title>
+  </head>
+  <body>
+    <h1 id="titleText">Hello</h1>
+    <button id="changeButton">Change</button>
+
+    <script>
+      // your JavaScript here
+    </script>
+  </body>
+</html>
+```
+
+---
+
+## Lesson 2: A shortcut: ids are variables
+
+Every element with an `id` automatically gets a variable with the **same name**. You don't need `querySelector`!
+
+```js
+changeButton.onclick = function () {
+  titleText.textContent = "Goodbye"
+}
+```
+
+`changeButton` and `titleText` are never made with `let`. The browser makes them for you, from the ids in the HTML above.
+
+Three rules:
+
+**1. No `-` in the id.** JavaScript reads `new-game` as "`new` minus `game`". Use camelCase instead: `newGameButton`.
+
+**2. Don't make your own variable with the same name as an id.**
+
+```html
+<input id="guess" />
 ```
 
 ```js
-let list = document.querySelector("#list")
-
-let li = document.createElement("li") // 1. make it
-li.textContent = "Buy milk"           // 2. fill it
-list.append(li)                       // 3. put it on the page
+let guess = Number(guess.value) // ❌ error! Which "guess" do you mean?
 ```
 
-Until you `append` it, the `<li>` only exists in your JavaScript. You can't see it.
+Give the element a different name:
 
-To take an element off the page:
-
-```js
-li.remove()
+```html
+<input id="guessInput" />
 ```
 
-### A button inside a new element
+```js
+let guess = Number(guessInput.value) // ✅
+```
 
-You can put a new element **inside** another new element. This is how you made the delete buttons:
+### Tip: say what the element is
+
+Give your ids a name that says **what kind of element** it is. `plusBtn` (or `plusButton`) is a better id than just `plus`. When you read `plus.onclick` in your JavaScript, you have to go back to the HTML to check what `plus` is. `plusBtn.onclick` tells you right away.
+
+It also fixes rule 2: the element is `guessInput`, so the number can just be `guess`.
+
+All the ids in this file end with what the element **is**: `Input`, `Button`, `Text`.
+
+**3. Some names are already taken by the browser.** For example, `id="name"` doesn't work. Another good reason to use names like `nameInput`.
+
+`querySelector` still works, and you'll see it a lot in real code. The shortcut is just easier for now.
+
+---
+
+## Lesson 3: Reminder: `onclick`
+
+Everything here is from mustaha6.
+
+```html
+<input id="numberInput" type="number" />
+<button id="doubleButton">Double</button>
+<p id="resultText"></p>
+```
 
 ```js
-let li = document.createElement("li")
-li.textContent = "Buy milk "
-
-let deleteButton = document.createElement("button")
-deleteButton.textContent = "Delete"
-deleteButton.onclick = function () {
-  li.remove()
+function double(n) {
+  return n * 2
 }
 
-li.append(deleteButton) // the button goes inside the <li>
-list.append(li)         // the <li> goes inside the <ul>
+let clicks = 0 // outside: remembered between clicks
+
+doubleButton.onclick = function () {
+  let n = Number(numberInput.value) // inside: the newest value, every click
+  clicks++
+  resultText.textContent = `${double(n)} (you clicked ${clicks} times)`
+}
 ```
 
-Every time this code runs, you get a **new** `li` and a **new** `deleteButton`. Each button remembers **its own** `li`, so it deletes the right one.
+- `.value` is always a **string**. Use `Number()` for numbers.
+- An empty input has the value `""`.
+- Need to **remember** something between clicks? Make the variable **outside**.
+- Need the **newest** value from an input? Read it **inside**.
+- Keep the logic in a normal function that **returns** something. The `onclick` just calls it and puts the answer on the page.
 
 ---
 
-## Lesson 2: Emptying an element
+## Lesson 4: Reminder: loops
 
-To remove **everything** inside an element:
+### The normal `for` loop
 
 ```js
-list.innerHTML = ""
+let fruits = ["apple", "banana", "cherry"]
+
+for (let i = 0; i < fruits.length; i++) {
+  console.log(i, fruits[i])
+}
+// 0 apple
+// 1 banana
+// 2 cherry
 ```
 
-That's useful when you want to clear something before you fill it again.
+Two different things here:
 
----
+| Code | Name | What it is |
+| --- | --- | --- |
+| `i` | the **index** | the **position**: `0`, `1`, `2`. Always a number. |
+| `fruits[i]` | the **element** | the **thing** at that position: `"apple"`, `"banana"`, `"cherry"` |
 
-## Lesson 3: `return` stops a function early
-
-You know `return` gives a value back. It also **stops the function right there**. Nothing after it runs.
+### Common mistake: using the index when you want the element
 
 ```js
-button.onclick = function () {
-  let name = nameInput.value
-
-  if (name === "") {
-    message.textContent = "Please type your name"
-    return // stop here!
+for (let i = 0; i < fruits.length; i++) {
+  if (i === "cherry") { // ❌ never true! i is 0, 1 or 2
+    console.log("Found it!")
   }
-
-  message.textContent = `Hello, ${name}!` // only runs if the name is not empty
 }
 ```
 
-It's the same as an `if/else`, but sometimes easier to read: check for problems at the top, `return` if there's a problem, and the rest of the function is the "everything is fine" part.
-
----
-
-## Lesson 4: `oninput`
-
-`onclick` runs when you click. `oninput` runs **every time the value of an input changes**: every letter you type, every letter you delete.
-
-```html
-<input id="name" />
-<p id="preview"></p>
-```
-
 ```js
-let nameInput = document.querySelector("#name")
-let preview = document.querySelector("#preview")
-
-nameInput.oninput = function () {
-  preview.textContent = nameInput.value
-}
-```
-
-Try it! The `<p>` copies whatever you type, letter by letter.
-
-It works on `<textarea>` too. A `<textarea>` is like an `<input>`, but it can have many lines.
-
-### Reminder: `.length`
-
-Strings have a `.length`, just like arrays:
-
-```js
-let word = "hello"
-console.log(word.length) // 5
-```
-
-So `nameInput.value.length` is how many characters are in the input.
-
----
-
-## Lesson 5: `classList` and `disabled`
-
-In mustaha6 you changed styles with `element.style.color = "red"`. When you want to change **many** styles at once, it's easier to write a **class** in CSS, and then add or remove the class with JavaScript.
-
-```html
-<style>
-  .warning {
-    color: red;
-    font-weight: bold;
+for (let i = 0; i < fruits.length; i++) {
+  if (fruits[i] === "cherry") { // ✅ the element
+    console.log("Found it!")
   }
-</style>
-
-<p id="message">Hello</p>
-```
-
-```js
-let message = document.querySelector("#message")
-
-message.classList.add("warning")    // now it's red and bold
-message.classList.remove("warning") // back to normal
-```
-
-No `.` before the class name here! It's `"warning"`, not `".warning"`. (The `.` is only for selectors, like in `querySelector`.)
-
-### Turning a button off
-
-```js
-button.disabled = true  // grey, and you can't click it
-button.disabled = false // works again
-```
-
----
-
-## Lesson 6: Objects
-
-An **array** is a list. You find things by their **position**: `fruits[0]`, `fruits[1]`...
-
-An **object** is a group of values with **names** (we call them **keys**). You find things by their **name**.
-
-```js
-let item = {
-  name: "Milk",
-  price: 2,
-  inStock: true,
-}
-
-console.log(item.name)  // Milk
-console.log(item.price) // 2
-```
-
-Use a `.` and the name of the key to get a value. You can change values the same way:
-
-```js
-item.price = 3
-console.log(item.price) // 3
-```
-
-### How to write one
-
-- Curly brackets `{ }` around everything.
-- `key: value`, with a **colon** `:`, not `=`.
-- A **comma** after each one.
-
-```js
-let item = {
-  name = "Milk"   // ❌ uses = instead of :
-  price: 2        // ❌ missing comma on the line above
-}
-
-let item = {
-  name: "Milk",   // ✅
-  price: 2,       // ✅
 }
 ```
 
-### An object can hold an array
+### `for...of`: when you don't need the index
+
+Most of the time you only care about the **elements**. Then there's a shorter loop:
 
 ```js
-let student = {
-  name: "Ali",
-  grades: [80, 95, 70],
+for (let fruit of fruits) {
+  console.log(fruit)
 }
-
-console.log(student.grades)    // [80, 95, 70]
-console.log(student.grades[1]) // 95
+// apple
+// banana
+// cherry
 ```
 
-Read `student.grades[1]` from left to right: `student` → its `grades` → position `1` → `95`.
+No `i`, no `[i]`, no `.length`. `fruit` is the element itself, a new one every time around the loop.
 
-### An array of objects
-
-This is very common. A list of things, where each thing has some info:
+It works on strings too:
 
 ```js
-let people = [
-  { name: "Ali", age: 20 },
-  { name: "Sara", age: 25 },
-  { name: "Omar", age: 31 },
-]
-```
-
-Read it from left to right, one piece at a time:
-
-| Code | What it is |
-| --- | --- |
-| `people` | the whole array |
-| `people[1]` | the object `{ name: "Sara", age: 25 }` |
-| `people[1].name` | `"Sara"` |
-| `people.length` | `3` |
-
-And you can loop through it like any array:
-
-```js
-for (let i = 0; i < people.length; i++) {
-  console.log(`${people[i].name} is ${people[i].age}`)
+for (let letter of "hi") {
+  console.log(letter)
 }
-// Ali is 20
-// Sara is 25
-// Omar is 31
+// h
+// i
 ```
 
-### Common mistake: forgetting to pick one
+Careful: it's `of`, not `in`. (`for...in` is something else.)
 
-```js
-console.log(people.name) // undefined ❌
-```
+### Which one?
 
-`people` is an **array**. Arrays don't have a `name`. **Objects** inside it do. Pick one first: `people[0].name`.
-
-### Practice: what does it log?
-
-Use this:
-
-```js
-let pets = [
-  { name: "Rex", type: "dog", toys: ["ball", "bone"] },
-  { name: "Tom", type: "cat", toys: ["mouse"] },
-]
-```
-
-1. `pets[0].name`
-2. `pets[1].type`
-3. `pets.length`
-4. `pets[0].toys[1]`
-5. `pets[1].toys.length`
-6. `pets.type`
-
-<details>
-<summary>Answers</summary>
-
-1. `"Rex"`
-2. `"cat"`
-3. `2`
-4. `"bone"`
-5. `1`
-6. `undefined` (`pets` is the array, not one pet)
-
-</details>
-
----
-
-## Lesson 7: Making buttons in a loop
-
-You can use `createElement` inside a loop to make one element for each item in an array:
-
-```html
-<div id="buttons"></div>
-```
-
-```js
-let colors = ["red", "green", "blue"]
-let buttonsBox = document.querySelector("#buttons")
-
-for (let i = 0; i < colors.length; i++) {
-  let button = document.createElement("button")
-  button.textContent = colors[i]
-
-  button.onclick = function () {
-    document.body.style.backgroundColor = colors[i]
-  }
-
-  buttonsBox.append(button)
-}
-```
-
-This makes three buttons. Click "green" and the page turns green.
-
-Remember, the `onclick` function doesn't run in the loop. It runs **later**, when you click. But each button still remembers **its own** `i` (the "red" button has `i` = `0`, the "green" button has `i` = `1`...). Same idea as the delete buttons in Lesson 1.
+- Only need each element? Use `for...of`.
+- Need the position, or need to count (like from `10` down to `1`)? Use the normal `for` loop.
 
 ---
 
@@ -317,202 +196,129 @@ Remember, the `onclick` function doesn't run in the loop. It runs **later**, whe
 
 ---
 
-### Challenge 1: Character counter
+### Challenge 1 (JS): Celsius to Fahrenheit
 
-Like posting on social media, but with a limit of 100 characters.
+Write a function `celsiusToFahrenheit(c)` that **returns** the temperature in Fahrenheit.
 
-Put this in the `<head>`:
-
-```html
-<style>
-  .too-long {
-    color: red;
-    font-weight: bold;
-  }
-</style>
-```
-
-And this in the `<body>`:
-
-```html
-<textarea id="post" rows="4" cols="40"></textarea>
-<p id="counter">0 / 100</p>
-<button id="send">Post</button>
-```
-
-- Every time you type, the counter updates: `12 / 100`, `13 / 100`...
-- If you go **over** 100, the counter gets the `too-long` class, and the `Post` button is disabled.
-- If you go back to 100 or less, the class goes away and the button works again.
-
-(Typing 100 characters to test is boring. Change the limit to `10` while you test!)
-
-**Bonus 1:** the button should also be disabled when the textarea is **empty**. (When the page loads too!)
-
-**Bonus 2:** when you click `Post`, add the text to the page as a new `<p>` inside `<div id="posts"></div>`. Then empty the textarea. Does the counter still look right after that?
-
-<details>
-<summary>Hint 1</summary>
-
-You need `oninput` on the textarea (Lesson 4). Inside it, use `.value.length` to count the characters.
-
-</details>
-
-<details>
-<summary>Hint 2</summary>
-
-Put the limit in a variable, `let limit = 100`. Then you only have to change one place when you test with `10`.
-
-</details>
-
-<details>
-<summary>Hint 3</summary>
-
-Inside the `oninput`:
+The recipe: multiply by `9`, divide by `5`, then add `32`.
 
 ```js
-if (/* more than the limit */) {
-  // add the class, disable the button
+console.log(celsiusToFahrenheit(0))   // 32
+console.log(celsiusToFahrenheit(100)) // 212
+console.log(celsiusToFahrenheit(20))  // 68
+console.log(celsiusToFahrenheit(-40)) // -40
+```
+
+**Bonus:** write `fahrenheitToCelsius(f)`. The recipe: take away `32`, multiply by `5`, then divide by `9`.
+
+```js
+console.log(fahrenheitToCelsius(32))  // 0
+console.log(fahrenheitToCelsius(212)) // 100
+console.log(fahrenheitToCelsius(50))  // 10
+```
+
+<details>
+<summary>Hint for the bonus</summary>
+
+`f - 32 * 5 / 9` is wrong! JavaScript does `*` and `/` before `-`, just like in math class. Use `( )` to do the `-` first.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+```js
+function celsiusToFahrenheit(c) {
+  return c * 9 / 5 + 32
+}
+
+// Bonus
+function fahrenheitToCelsius(f) {
+  return (f - 32) * 5 / 9
+}
+```
+
+</details>
+
+---
+
+### Challenge 2 (DOM): Temperature converter
+
+```html
+<input id="celsiusInput" type="number" placeholder="Celsius" />
+<button id="convertButton">Convert</button>
+<p id="resultText"></p>
+```
+
+When you click `Convert`, show something like `20°C is 68°F`. Use your `celsiusToFahrenheit` function from Challenge 1.
+
+**Bonus 1:** add another `<p id="adviceText"></p>`. Below `10`°C, show `Wear a jacket!`. Above `25`°C, show `Wear shorts!`. Otherwise, show `Nice weather!`.
+
+**Bonus 2:** add a second input and button that go the other way, Fahrenheit to Celsius.
+
+<details>
+<summary>Hint</summary>
+
+Don't forget `Number()`! Try it without and see what happens to `20`.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+```js
+function celsiusToFahrenheit(c) {
+  return c * 9 / 5 + 32
+}
+
+convertButton.onclick = function () {
+  let celsius = Number(celsiusInput.value)
+  let fahrenheit = celsiusToFahrenheit(celsius)
+
+  resultText.textContent = `${celsius}°C is ${fahrenheit}°F`
+}
+```
+
+Bonus 1: add this inside the `onclick`:
+
+```js
+if (celsius < 10) {
+  adviceText.textContent = "Wear a jacket!"
+} else if (celsius > 25) {
+  adviceText.textContent = "Wear shorts!"
 } else {
-  // remove the class, enable the button
+  adviceText.textContent = "Nice weather!"
 }
-```
-
-</details>
-
-<details>
-<summary>Hint for Bonus 2</summary>
-
-When **JavaScript** changes `post.value`, `oninput` does **not** run. Only the user typing makes it run. So the counter doesn't update.
-
-Fix: move everything from inside the `oninput` into a function `updateCounter()`. Then call `updateCounter()` in the `oninput`, **and** after you empty the textarea, **and** once when the page loads.
-
-</details>
-
-<details>
-<summary>Answer</summary>
-
-```js
-let limit = 100
-
-let post = document.querySelector("#post")
-let counter = document.querySelector("#counter")
-let sendButton = document.querySelector("#send")
-
-post.oninput = function () {
-  let length = post.value.length
-  counter.textContent = `${length} / ${limit}`
-
-  if (length > limit) {
-    counter.classList.add("too-long")
-    sendButton.disabled = true
-  } else {
-    counter.classList.remove("too-long")
-    sendButton.disabled = false
-  }
-}
-```
-
-With both bonuses:
-
-```js
-let limit = 100
-
-let post = document.querySelector("#post")
-let counter = document.querySelector("#counter")
-let sendButton = document.querySelector("#send")
-let posts = document.querySelector("#posts")
-
-function updateCounter() {
-  let length = post.value.length
-  counter.textContent = `${length} / ${limit}`
-
-  if (length > limit) {
-    counter.classList.add("too-long")
-  } else {
-    counter.classList.remove("too-long")
-  }
-
-  if (length > limit || length === 0) {
-    sendButton.disabled = true
-  } else {
-    sendButton.disabled = false
-  }
-}
-
-post.oninput = function () {
-  updateCounter()
-}
-
-sendButton.onclick = function () {
-  let p = document.createElement("p")
-  p.textContent = post.value
-  posts.append(p)
-
-  post.value = ""
-  updateCounter()
-}
-
-updateCounter() // so the button starts disabled
 ```
 
 </details>
 
 ---
 
-### Challenge 2: Shopping list
+### Challenge 3 (JS): Count a letter
 
-Like your to-do list, but every item has a **price**, and there's a **total** at the bottom.
+Write a function `countLetter(word, letter)` that **returns** how many times `letter` is in `word`.
 
-```html
-<input id="item" placeholder="Item" />
-<input id="price" type="number" placeholder="Price" />
-<button id="add">Add</button>
-<p id="error"></p>
-
-<ul id="list"></ul>
-
-<p>Total: <span id="total">0</span></p>
+```js
+console.log(countLetter("cherry", "r")) // 2
+console.log(countLetter("cherry", "c")) // 1
+console.log(countLetter("cherry", "z")) // 0
+console.log(countLetter("hello", "l"))  // 2
 ```
 
-- When you click `Add`, a new `<li>` appears, like `Milk - 2`, with a `Delete` button inside it.
-- The total goes up by the price.
-- Both inputs get emptied, ready for the next item.
-- When you click `Delete`, the `<li>` goes away, and the total goes **down** by that item's price.
-- If the item name is empty, or the price is `0` or less, don't add anything. Show `Please type an item and a price` in the error `<p>` instead. (And remember to clear the error when it works!)
-
-**Bonus 1:** add a quantity input. `Milk x3 - 6` adds `6` to the total.
-
-**Bonus 2:** add a `Clear all` button that empties the list and sets the total back to `0`. (Lesson 2.)
-
-**Bonus 3:** add `1.10` and then `2.20`. Look at the total. Weird, right? Computers are bad at some decimals. Search for **`toFixed`** and use it to always show 2 decimals.
+**Think about it:** what does `countLetter("Anna", "a")` give you? Why?
 
 <details>
 <summary>Hint 1</summary>
 
-Which variable has to be remembered between clicks? It goes **outside** the `onclick` (mustaha6, Lesson 4).
+You need to look at every letter, but do you need the **index**? If not, use `for...of` (Lesson 4).
 
 </details>
 
 <details>
 <summary>Hint 2</summary>
 
-Don't forget: `.value` is always a string. Use `Number()` on the price.
-
-`Number("")` is `0`. So checking `price <= 0` also catches an empty price.
-
-</details>
-
-<details>
-<summary>Hint 3</summary>
-
-Use Lesson 3 for the error: check for the problem at the top of the `onclick`, show the error, and `return`.
-
-</details>
-
-<details>
-<summary>Hint 4</summary>
-
-Make the delete button **inside** the `Add` button's `onclick`, just like Lesson 1. Then the delete button's `onclick` can use the `li` **and** the `price` from when it was made.
+It's the counting pattern: `let count = 0` **before** the loop, `count++` inside an `if`, and `return count` **after** the loop.
 
 </details>
 
@@ -520,156 +326,395 @@ Make the delete button **inside** the `Add` button's `onclick`, just like Lesson
 <summary>Answer</summary>
 
 ```js
-let total = 0
+function countLetter(word, letter) {
+  let count = 0
 
-let itemInput = document.querySelector("#item")
-let priceInput = document.querySelector("#price")
-let addButton = document.querySelector("#add")
-let error = document.querySelector("#error")
-let list = document.querySelector("#list")
-let totalText = document.querySelector("#total")
-
-addButton.onclick = function () {
-  let name = itemInput.value
-  let price = Number(priceInput.value)
-
-  if (name === "" || price <= 0) {
-    error.textContent = "Please type an item and a price"
-    return
-  }
-  error.textContent = ""
-
-  let li = document.createElement("li")
-  li.textContent = `${name} - ${price} `
-
-  let deleteButton = document.createElement("button")
-  deleteButton.textContent = "Delete"
-  deleteButton.onclick = function () {
-    li.remove()
-    total = total - price
-    totalText.textContent = total
+  for (let char of word) {
+    if (char === letter) {
+      count++
+    }
   }
 
-  li.append(deleteButton)
-  list.append(li)
-
-  total = total + price
-  totalText.textContent = total
-
-  itemInput.value = ""
-  priceInput.value = ""
+  return count
 }
 ```
 
-`total` is outside because every click needs it. `name`, `price` and `li` are inside because each item has its own.
+A normal `for` loop works too. It's just longer:
+
+```js
+for (let i = 0; i < word.length; i++) {
+  if (word[i] === letter) {
+    count++
+  }
+}
+```
+
+`countLetter("Anna", "a")` gives you `1`, not `2`. `"A"` and `"a"` are **different** letters to JavaScript.
 
 </details>
 
 ---
 
-### Challenge 3: Quiz
-
-A quiz that shows one question at a time.
+### Challenge 4 (DOM): Letter counter
 
 ```html
-<h1 id="question"></h1>
-<div id="answers"></div>
-<p id="feedback"></p>
-<button id="next">Next</button>
-<p>Score: <span id="score">0</span></p>
+<input id="wordInput" placeholder="Word" />
+<input id="letterInput" placeholder="Letter" />
+<button id="countButton">Count</button>
+<p id="resultText"></p>
 ```
 
-This one is bigger, so it's split into steps. Make each step work before you start the next one. Use `console.log` a lot!
+When you click `Count`, show something like `There are 3 a's in banana`. Use your `countLetter` function from Challenge 3.
 
-**Step 1: The questions.** Make an array of at least 3 objects. Each object is one question, like this:
+If the word is empty, show `Please type a word` instead.
+
+**Bonus:** make it sound right:
+
+- `0` → `There are no z's in banana`
+- `1` → `There is 1 b in banana`
+- more → `There are 3 a's in banana`
+
+<details>
+<summary>Hint</summary>
+
+Read both inputs **inside** the `onclick`. You want what's in them **now**, not when the page loaded.
+
+</details>
+
+<details>
+<summary>Answer</summary>
 
 ```js
-let questions = [
-  {
-    question: "Which tag makes a link?",
-    answers: ["<p>", "<a>", "<link>"],
-    correct: 1,
-  },
-  // ...more questions
-]
+function countLetter(word, letter) {
+  let count = 0
+
+  for (let i = 0; i < word.length; i++) {
+    if (word[i] === letter) {
+      count++
+    }
+  }
+
+  return count
+}
+
+countButton.onclick = function () {
+  let word = wordInput.value
+  let letter = letterInput.value
+
+  if (word === "") {
+    resultText.textContent = "Please type a word"
+  } else {
+    let count = countLetter(word, letter)
+    resultText.textContent = `There are ${count} ${letter}'s in ${word}`
+  }
+}
 ```
 
-`correct` is the **position** of the right answer in `answers`. Here `answers[1]` is `"<a>"`, so `correct` is `1`.
-
-Write your own questions! Test them:
+Bonus: replace the `else` part with:
 
 ```js
-console.log(questions[0].question)                       // Which tag makes a link?
-console.log(questions[0].answers[questions[0].correct])  // <a>
+let count = countLetter(word, letter)
+
+if (count === 0) {
+  resultText.textContent = `There are no ${letter}'s in ${word}`
+} else if (count === 1) {
+  resultText.textContent = `There is 1 ${letter} in ${word}`
+} else {
+  resultText.textContent = `There are ${count} ${letter}'s in ${word}`
+}
 ```
 
-**Step 2: Show one question.** Write a function `showQuestion()`. It puts the question text in the `<h1>` and makes one `<button>` for each answer inside `#answers` (Lesson 7). Call it once at the bottom of your script. Clicking the buttons doesn't have to do anything yet.
+</details>
 
-**Step 3: Check the answer.** When you click an answer button, show `Correct!` or `Wrong! The answer was ...` in `#feedback`. If it's correct, add 1 to the score.
+---
 
-**Step 4: Next question.** When you click `Next`, show the next question. The old answer buttons and the old feedback should go away.
+### Challenge 5 (JS): Did I win?
 
-**Step 5: The end.** After the last question, clicking `Next` shows `You got 2 / 3` (with the real numbers) in the `<h1>`, and hides the `Next` button.
+Copy your `coinFlip` function from mustaha5 (Challenge 8). It returns `"Heads"` or `"Tails"`.
 
-**Step 6: Stop cheating!** Right now you can click the right answer 10 times and get 10 points. Fix it: after you answer, clicking more answers should do nothing.
+Now write a function `didWin(call, flip)`. `call` is what the player said, and `flip` is what the coin landed on. Return `true` if they're the same, and `false` if not.
 
-**Bonus 1:** make the right answer's button green, and the wrong one red if you picked it.
+```js
+console.log(didWin("Heads", "Heads")) // true
+console.log(didWin("Heads", "Tails")) // false
+console.log(didWin("Tails", "Tails")) // true
+console.log(didWin("Tails", "Heads")) // false
+```
 
-**Bonus 2:** a `Play again` button that starts from question 1 with a score of `0`.
+Then try it with a real flip. Run it a few times:
+
+```js
+let flip = coinFlip()
+console.log(flip, didWin("Heads", flip))
+```
+
+<details>
+<summary>Answer</summary>
+
+```js
+function coinFlip() {
+  if (Math.random() < 0.5) {
+    return "Heads"
+  } else {
+    return "Tails"
+  }
+}
+
+function didWin(call, flip) {
+  if (call === flip) {
+    return true
+  } else {
+    return false
+  }
+}
+```
+
+A shorter way: `call === flip` is already `true` or `false`, so you can just write:
+
+```js
+function didWin(call, flip) {
+  return call === flip
+}
+```
+
+</details>
+
+---
+
+### Challenge 6 (DOM): Coin flip game
+
+```html
+<h1 id="flipText">?</h1>
+<button id="headsButton">Heads</button>
+<button id="tailsButton">Tails</button>
+<p id="messageText"></p>
+<p>Wins: <span id="winsText">0</span></p>
+<p>Losses: <span id="lossesText">0</span></p>
+```
+
+- When you click `Heads`, flip the coin and show the result in the `<h1>`.
+- Show `You win!` or `You lose!` in the message.
+- Count the wins and losses.
+- `Tails` does the same thing, but the player called `"Tails"`.
+
+Use `coinFlip` and `didWin` from Challenge 5.
+
+**Bonus 1:** your two `onclick` functions are almost the same. Write a function `play(call)` that does everything, and call it from both buttons.
+
+**Bonus 2:** add a `Reset` button that sets wins and losses back to `0`.
+
+<details>
+<summary>Hint 1</summary>
+
+Which variables have to be remembered between clicks? Those go **outside**.
+
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+`didWin` returns `true` or `false`, so you can put it straight into an `if`:
+
+```js
+if (didWin("Heads", flip)) {
+  // ...
+}
+```
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+```js
+function coinFlip() {
+  if (Math.random() < 0.5) {
+    return "Heads"
+  } else {
+    return "Tails"
+  }
+}
+
+function didWin(call, flip) {
+  return call === flip
+}
+
+let wins = 0
+let losses = 0
+
+headsButton.onclick = function () {
+  let flip = coinFlip()
+  flipText.textContent = flip
+
+  if (didWin("Heads", flip)) {
+    messageText.textContent = "You win!"
+    wins++
+    winsText.textContent = wins
+  } else {
+    messageText.textContent = "You lose!"
+    losses++
+    lossesText.textContent = losses
+  }
+}
+
+tailsButton.onclick = function () {
+  let flip = coinFlip()
+  flipText.textContent = flip
+
+  if (didWin("Tails", flip)) {
+    messageText.textContent = "You win!"
+    wins++
+    winsText.textContent = wins
+  } else {
+    messageText.textContent = "You lose!"
+    losses++
+    lossesText.textContent = losses
+  }
+}
+```
+
+Bonus 1: the only difference is `"Heads"` or `"Tails"`, so that becomes the parameter:
+
+```js
+function play(call) {
+  let flip = coinFlip()
+  flipText.textContent = flip
+
+  if (didWin(call, flip)) {
+    messageText.textContent = "You win!"
+    wins++
+    winsText.textContent = wins
+  } else {
+    messageText.textContent = "You lose!"
+    losses++
+    lossesText.textContent = losses
+  }
+}
+
+headsButton.onclick = function () {
+  play("Heads")
+}
+
+tailsButton.onclick = function () {
+  play("Tails")
+}
+```
+
+</details>
+
+---
+
+### Challenge 7 (JS): Tries left
+
+Write a function `triesLeftText(tries)` that **returns** a message:
+
+```js
+console.log(triesLeftText(3)) // 3 tries left
+console.log(triesLeftText(2)) // 2 tries left
+console.log(triesLeftText(1)) // 1 try left
+console.log(triesLeftText(0)) // No tries left
+```
+
+Look carefully at `1`: it's `try`, not `tries`!
+
+Then test it with a loop that counts **down** from `3` to `0` (mustaha5, Lesson 5). It should log all four messages. There's no array here, just numbers, so you need the normal `for` loop, not `for...of`.
+
+<details>
+<summary>Hint</summary>
+
+Check the special cases first (`0` and `1`). Everything else goes in the `else`.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+```js
+function triesLeftText(tries) {
+  if (tries === 0) {
+    return "No tries left"
+  } else if (tries === 1) {
+    return "1 try left"
+  } else {
+    return `${tries} tries left`
+  }
+}
+
+for (let i = 3; i >= 0; i--) {
+  console.log(triesLeftText(i))
+}
+```
+
+</details>
+
+---
+
+### Challenge 8 (DOM): Guess the number, 3 tries
+
+Like Challenge 5 in mustaha6, but now you only get **3 tries**.
+
+```html
+<h1>Guess a number from 1 to 10</h1>
+<input id="guessInput" type="number" />
+<button id="guessButton">Guess</button>
+<p id="hintText"></p>
+<p id="triesText">3 tries left</p>
+<button id="newGameButton">New game</button>
+```
+
+Copy `randomNumber` (mustaha5), `checkGuess` (mustaha6) and `triesLeftText` (Challenge 7).
+
+Do it in steps. Make each step work before you start the next one.
+
+**Step 1:** when the page loads, pick a secret number. When you click `Guess`, show `Too high`, `Too low` or `Correct!`, take away one try, and update `triesText`.
+
+**Step 2:** if you use your last try and you're still wrong, show `Game over! It was 7` (with the real number) instead.
+
+**Step 3:** after you win or lose, clicking `Guess` should only show `Click New game to play again`.
+
+**Step 4:** `New game` picks a new secret number, gives you 3 tries again, and clears the hint and the input.
+
+<details>
+<summary>Hint for Step 1</summary>
+
+`secret` and `tries` both go **outside**. Start `tries` at `3`, and use `tries--` on every guess.
+
+</details>
 
 <details>
 <summary>Hint for Step 2</summary>
 
-You need a variable **outside** the function that remembers which question you're on. Start it at `0`:
+After `tries--`, check: is the answer wrong, **and** is `tries` now `0`?
+
+Save what `checkGuess` returns in a variable, so you can check it:
 
 ```js
-let current = 0
+let result = checkGuess(guess, secret)
 ```
-
-Then inside `showQuestion()`, get the question object:
-
-```js
-let q = questions[current]
-```
-
-Now `q.question` is the text, and `q.answers` is the array you loop through.
 
 </details>
 
 <details>
 <summary>Hint for Step 3</summary>
 
-Inside the loop, each button's `onclick` knows its own `i` (Lesson 7). The answer is right if `i` is the same as `q.correct`.
+Make one more variable outside: `let gameOver = false`. Set it to `true` when the player wins or loses.
 
-To show the right answer when they're wrong: `q.answers[q.correct]`.
+At the top of the `onclick`:
+
+```js
+if (gameOver) {
+  hintText.textContent = "Click New game to play again"
+} else {
+  // everything from Steps 1 and 2 goes here
+}
+```
 
 </details>
 
 <details>
 <summary>Hint for Step 4</summary>
 
-`current++`, then call `showQuestion()` again.
-
-But the old buttons are still there, and the new ones get added after them! At the start of `showQuestion()`, empty `#answers` first (Lesson 2). Empty `#feedback` too.
-
-</details>
-
-<details>
-<summary>Hint for Step 5</summary>
-
-After `current++`, check: is `current` the same as `questions.length`? If yes, there are no more questions. (If you have 3 questions, the last one is `questions[2]`, so `current` being `3` means you're done.)
-
-To hide the button: `nextButton.style.display = "none"`.
-
-</details>
-
-<details>
-<summary>Hint for Step 6</summary>
-
-Make one more variable outside: `let answered = false`.
-
-- When you click an answer: if `answered` is already `true`, `return` (Lesson 3). If not, set it to `true` and check the answer.
-- In `showQuestion()`, set it back to `false`, because it's a new question.
+Every variable from outside has to go back to how it was at the start. Then update the page so it matches.
 
 </details>
 
@@ -677,84 +722,65 @@ Make one more variable outside: `let answered = false`.
 <summary>Answer</summary>
 
 ```js
-let questions = [
-  {
-    question: "Which tag makes a link?",
-    answers: ["<p>", "<a>", "<link>"],
-    correct: 1,
-  },
-  {
-    question: "Which symbol is for an id in CSS?",
-    answers: ["#", ".", "*"],
-    correct: 0,
-  },
-  {
-    question: 'What is "5" + 1?',
-    answers: ["6", "error", "51"],
-    correct: 2,
-  },
-]
+function randomNumber(max) {
+  return Math.floor(Math.random() * max) + 1
+}
 
-let current = 0
-let score = 0
-let answered = false
+function checkGuess(guess, secret) {
+  if (guess > secret) {
+    return "Too high"
+  } else if (guess < secret) {
+    return "Too low"
+  } else {
+    return "Correct!"
+  }
+}
 
-let questionText = document.querySelector("#question")
-let answersBox = document.querySelector("#answers")
-let feedback = document.querySelector("#feedback")
-let nextButton = document.querySelector("#next")
-let scoreText = document.querySelector("#score")
+function triesLeftText(tries) {
+  if (tries === 0) {
+    return "No tries left"
+  } else if (tries === 1) {
+    return "1 try left"
+  } else {
+    return `${tries} tries left`
+  }
+}
 
-function showQuestion() {
-  let q = questions[current]
+let secret = randomNumber(10)
+let tries = 3
+let gameOver = false
 
-  questionText.textContent = q.question
-  answersBox.innerHTML = ""
-  feedback.textContent = ""
-  answered = false
+guessButton.onclick = function () {
+  if (gameOver) {
+    hintText.textContent = "Click New game to play again"
+  } else {
+    let guess = Number(guessInput.value)
+    let result = checkGuess(guess, secret)
 
-  for (let i = 0; i < q.answers.length; i++) {
-    let button = document.createElement("button")
-    button.textContent = q.answers[i]
+    tries--
+    triesText.textContent = triesLeftText(tries)
+    hintText.textContent = result
 
-    button.onclick = function () {
-      if (answered) {
-        return
-      }
-      answered = true
-
-      if (i === q.correct) {
-        feedback.textContent = "Correct!"
-        score++
-        scoreText.textContent = score
-      } else {
-        feedback.textContent = `Wrong! The answer was ${q.answers[q.correct]}`
-      }
+    if (result === "Correct!") {
+      gameOver = true
+    } else if (tries === 0) {
+      hintText.textContent = `Game over! It was ${secret}`
+      gameOver = true
     }
-
-    answersBox.append(button)
   }
 }
 
-nextButton.onclick = function () {
-  current++
+newGameButton.onclick = function () {
+  secret = randomNumber(10)
+  tries = 3
+  gameOver = false
 
-  if (current === questions.length) {
-    questionText.textContent = `You got ${score} / ${questions.length}`
-    answersBox.innerHTML = ""
-    feedback.textContent = ""
-    nextButton.style.display = "none"
-    return
-  }
-
-  showQuestion()
+  triesText.textContent = triesLeftText(tries)
+  hintText.textContent = ""
+  guessInput.value = ""
 }
-
-showQuestion()
 ```
 
-`current`, `score` and `answered` are outside because they're remembered between clicks. `q` is inside `showQuestion()` because it's a different question every time.
-
-Notice we used `textContent` for the answers, so `"<a>"` shows up as text. With `innerHTML`, the browser would try to make a real `<a>` tag, and you'd see nothing!
+`secret`, `tries` and `gameOver` are outside because both buttons need them, and they're remembered between clicks. `guess` and `result` are inside because they're new on every click.
 
 </details>
